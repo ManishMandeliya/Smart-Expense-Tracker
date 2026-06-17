@@ -1,0 +1,149 @@
+import { AppstoreAddOutlined, BarChartOutlined, DollarOutlined, LogoutOutlined, MenuOutlined} from "@ant-design/icons";
+import { Button, Flex, Image, Layout, Menu, theme} from "antd";
+import { useState } from "react";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import useSWR from "swr";
+import fetcher from "../../../utils/fetcher";
+import Loader from "../../Shared/Loader";
+import { toast } from "react-toastify";
+import http from "../../../utils/http";
+
+
+
+const { Sider, Header, Content, Footer } = Layout;
+
+const items = [
+    {
+        key : "/app/user/dashboard",
+        label : "Dashboard",
+        icon : <AppstoreAddOutlined />
+    },
+    // {
+        // key : "/app/user/report",
+        // label : "Report",
+        // icon : <BarChartOutlined />
+    // },
+    {
+        key : "/app/user/transactions",
+        label : "Transactions",
+        icon : <DollarOutlined />
+    },
+
+]
+
+const Userlayout = () => {
+    
+        const navigate = useNavigate();
+        const pathname = useLocation();
+        console.log(pathname);
+
+        const [open, setOpen] = useState(false);
+        const [loading, setLoading] = useState(false);
+        
+        const handleNavigate = (menu) => {
+            navigate(menu.key);
+        }
+
+        // const {data:session,error,isLoading} = useSWR(
+        //     "/api/user/session",
+        //     fetcher
+        // )
+
+        // if(isLoading)
+        //     return <Loader />
+        
+        // if(!session && session?.role !== "user")
+        //     return <Navigate to="/" />
+
+        // if(error)
+        //     return <Navigate to="/" />
+
+        // console.log(session,error,isLoading);
+
+        const siderStyle = {
+            position: 'sticky',
+            insetInlineStart: 0,
+            top: 0,
+            bottom: 0,
+            scrollbarWidth: 'thin',
+            scrollbarGutter: 'stable'
+        }
+
+        const headerStyle = {
+            position: 'sticky',
+            top: 0,
+            zIndex: 1,
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            padding: 0,
+        }
+
+        //logout
+        const logout = async()=>{
+            //   alert("ashi");
+            try{
+                setLoading(true);
+                await http.get("/api/user/logout");
+                navigate("/");
+                setLoading(false);
+            }catch(err){
+                setLoading(false);
+                toast.error(err.response? err.response.data.message : err.message);
+            }
+        }
+
+         const { 
+            token: {colorBgContainer, borderRadiusLG} 
+        } = theme.useToken();
+        
+
+    return (
+        <Layout className="!min-h-screen">
+              <Sider style={siderStyle} collapsible collapsed={open}>
+                <div className="flex items-center justify-center my-4" >
+                <Image
+                    src="/exp-img.jpg"
+                    width={60}
+                    height={60}
+                    alt="logo"
+                    className="rounded-full mx-auto mb-3"
+                />
+                </div>
+                <Menu 
+                    // defaultSelectedKeys={['/app/user/dashboard']}
+                    defaultSelectedKeys={[pathname]}
+                    theme="dark"
+                    items={items}
+                    onClick={handleNavigate}
+                />
+              </Sider>
+              <Layout>
+                <Header style={headerStyle} className="flex items-center justify-between !px-5 !bgwhite !shadow">
+                    <Button
+                    onClick={()=>setOpen(!open)}
+                    icon={<MenuOutlined/>}
+                    />
+                    <Button
+                    icon={<LogoutOutlined/>}
+                    onClick={logout}
+                    loading={loading}
+                    />
+                </Header>
+                <Content
+                style={{
+                    margin: '4px 8px',
+                    padding: 4,
+                    minHeight:280,
+                    background: colorBgContainer,
+                    borderRadius: borderRadiusLG,
+                }}
+                >
+                    <Outlet/>
+                </Content>
+              </Layout>
+        </Layout>
+    )
+}
+
+export default Userlayout;

@@ -1,0 +1,10 @@
+// Utility function to format date in "DD MMM YYYY" format
+export const formatDate = (dateInput) => {
+    const date = new Date(dateInput);
+    
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = date.toLocaleDateString("en-US", { month: "short" });
+    const year = date.getFullYear();
+
+    return `${day} ${month} ${year}`;
+}
